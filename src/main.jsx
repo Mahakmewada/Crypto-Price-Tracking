@@ -4,6 +4,7 @@ import { BrowserRouter } from 'react-router-dom'
 import App from './App'
 import './index.css'
 import CoinContextProvider from './context/CoinContext'
+import AuthContextProvider from './context/AuthContext'
 
 
 
@@ -11,7 +12,9 @@ createRoot(document.getElementById('root')).render(
   <StrictMode>
     <BrowserRouter> 
     <CoinContextProvider>
-      <App /> 
+      <AuthContextProvider>
+          <App />
+        </AuthContextProvider>
       </CoinContextProvider>
     </BrowserRouter>
   </StrictMode>

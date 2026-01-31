@@ -34,7 +34,8 @@
     display: flex; 
     justify-content: space-between; 
     align-items: center; 
-    gap: 10px;
+    gap: 10px; 
+    
 }   
 
 
@@ -44,9 +45,13 @@ font-size: 16px;
 outline: none; 
 border: none; 
 padding-left: 10px; 
-color: gray;
+color: black;
 } 
+ 
 
+.hero inpu::placeholder {
+    color:gray;
+}
 .hero button {
     border: none;
     background: #7927ff; 
@@ -135,4 +140,43 @@ text-align: right;
   .hero form input {
 
     width: 100px;
-  }
+  } 
+
+  /* Pagination container */
+.pagination {
+  display: flex;
+  justify-content: flex-end; /* Right side align */
+  align-items: center;
+  gap: 10px;
+  margin: 20px 0;
+  transition: all 0.3s ease;
+}
+
+/* Pagination buttons */
+.pagination button {
+  padding: 8px 16px;
+  border: none;
+  background: #7927ff; 
+  color: white;
+  font-weight: 500;
+  border-radius: 5px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.pagination button:hover:not(:disabled) {
+  background: #9b4dff; 
+  transform: scale(1.05); /* Smooth scaling effect */
+}
+
+.pagination button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Page number display */
+.pagination span {
+  color: #e3e3e3;
+  font-weight: 500;
+  padding: 0 8px;
+}

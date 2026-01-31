@@ -1,36 +1,48 @@
 import React, { useContext, useEffect, useState } from "react";
 import "./Home.css";
 import { CoinContext } from "../../context/CoinContext";
-
-import { Link } from 'react-router-dom'
+import { Link } from "react-router-dom";
 
 const Home = () => {
   const { allCoin, currency } = useContext(CoinContext);
-  const [displayCoin, setDisplayCoin] = useState([]); 
-  const [input, setInput] = useState(''); 
 
+  const [displayCoin, setDisplayCoin] = useState([]);
+  const [input, setInput] = useState("");
+  const [currentPage, setCurrentPage] = useState(1);
+  const coinsPerPage = 10;
+
+  // Input handler with live search
   const inputHandler = (event) => {
+    const value = event.target.value;
+    setInput(value);
 
-    setInput(event.target.value); 
+    const filteredCoins = allCoin.filter((coin) =>
+      coin.name.toLowerCase().includes(value.toLowerCase())
+    );
 
-    if(event.target.value === "") {
-      setDisplayCoin(allCoin);
-    }
-  }
+    setDisplayCoin(filteredCoins);
+    setCurrentPage(1); 
+    // reset page on search
+  };
 
-  const searchHandler = async (event) => {
- event.preventDefault(); 
- const coins = await allCoin.filter((item) => {
+  
+  const searchHandler = (event) => {
+    event.preventDefault();
+   
+    setCurrentPage(1);
+  };
 
-  return item.name.toLowerCase().includes(input.toLowerCase())
- }) 
-
- setDisplayCoin(coins); 
-
-  }
+  // Update display coins when allCoin changes
   useEffect(() => {
     setDisplayCoin(allCoin);
+    setCurrentPage(1);
   }, [allCoin]);
+
+  // Pagination calculations
+  const indexOfLastCoin = currentPage * coinsPerPage;
+  const indexOfFirstCoin = indexOfLastCoin - coinsPerPage;
+  const currentCoins = displayCoin.slice(indexOfFirstCoin, indexOfLastCoin);
+  const totalPages = Math.ceil(displayCoin.length / coinsPerPage);
 
   return (
     <div className="home">
@@ -43,16 +55,22 @@ const Home = () => {
           Sign up to explore more about cryptos.
         </p>
 
-        <form onSubmit = {searchHandler} >
-          
-          
-          
-          <input onChange = {inputHandler} list = 'coinList' value = {input} type="text" placeholder="Search crypto..." required />
-     
-         
-         <dataList id = 'coinList'> 
-         {allCoin.map((item, index) => (<option key = {index} value = {item.name}/>))} </dataList>
-         
+        <form onSubmit={searchHandler}>
+          <input
+            onChange={inputHandler}
+            list="coinList"
+            value={input}
+            type="text"
+            placeholder="Search crypto..."
+            required
+          />
+
+          <datalist id="coinList">
+            {allCoin.map((item, index) => (
+              <option key={index} value={item.name} />
+            ))}
+          </datalist>
+
           <button type="submit">Search</button>
         </form>
       </div>
@@ -66,9 +84,8 @@ const Home = () => {
           <p className="market-cap">Market Cap</p>
         </div>
 
-        {/* ONLY 10 COINS */}
-        {displayCoin.slice(0, 10).map((item) => (
-          <Link to = {`/coin/${item.id}`} className="table-layout" key={item.id}>
+        {currentCoins.map((item) => (
+          <Link to={`/coin/${item.id}`} className="table-layout" key={item.id}>
             <p>{item.market_cap_rank}</p>
 
             <p className="coin">
@@ -82,9 +99,7 @@ const Home = () => {
             </p>
 
             <p
-              className={
-                item.price_change_percentage_24h > 0 ? "green" : "red"
-              }
+              className={item.price_change_percentage_24h > 0 ? "green" : "red"}
               style={{ textAlign: "center" }}
             >
               {item.price_change_percentage_24h?.toFixed(2)}%
@@ -96,6 +111,27 @@ const Home = () => {
             </p>
           </Link>
         ))}
+
+        {/* Pagination Buttons */}
+        <div className="pagination">
+          <button
+            onClick={() => setCurrentPage((prev) => prev - 1)}
+            disabled={currentPage === 1}
+          >
+            Prev
+          </button>
+
+          <span>
+            Page {currentPage} of {totalPages}
+          </span>
+
+          <button
+            onClick={() => setCurrentPage((prev) => prev + 1)}
+            disabled={currentPage === totalPages || totalPages === 0}
+          >
+            Next
+          </button>
+        </div>
       </div>
     </div>
   );
